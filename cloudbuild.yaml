@@ -1,0 +1,26 @@
+steps:
+
+# Build Docker image
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+  - 'build'
+  - '-t'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/web-app:$SHORT_SHA'
+  - '.'
+
+# Push image to Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+  - 'push'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/web-app:$SHORT_SHA'
+
+# Deploy to GKE
+- name: 'gcr.io/cloud-builders/gke-deploy'
+  args:
+  - 'run'
+  - '--filename=deployment.yaml'
+  - '--location=us-central1'
+  - '--cluster=my-cluster'
+
+images:
+- 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/web-app:$SHORT_SHA'
